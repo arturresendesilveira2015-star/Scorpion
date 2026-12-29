@@ -1,0 +1,8 @@
+# PyInstaller (os .exe vão em Releases)
+build/
+dist/
+*.spec
+
+# Python
+__pycache__/
+*.pyc

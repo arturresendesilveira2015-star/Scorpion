@@ -228,6 +228,8 @@ class ASTRefiner:
             "function": {
                 "name": f["name"],
                 "return_type": f["return_type"],
+                "return_list_size": f.get("return_list_size"),
+                "return_list_element_type": f.get("return_list_element_type"),
                 "params": f["params"],
                 "body": self._refine_block(f["body"]),
                 "end_return": end_ret,

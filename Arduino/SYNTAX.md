@@ -17,6 +17,8 @@ bool a = false;
 String a = "aa";
 char a = "a";
 list[10, type] a;
+list_func[10, int32] m():
+end;
 all a = 10;
 
 type_func a(parameters):

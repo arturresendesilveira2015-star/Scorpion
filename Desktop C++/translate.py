@@ -670,6 +670,7 @@ CPP_RUNTIME_BASE = r"""
 #include <thread>
 #include <sstream>
 #include <iomanip>
+#include <array>
 
 template<typename T>
 inline void print(T val) {
@@ -825,6 +826,8 @@ class CPPTranslator:
             return "return 'E';"
         if func_type == "bool":
             return "return false;"
+        if func_type == "list":
+            return "return {};"
         return "return -1;"
 
     def translate(self, ast: dict) -> str:
@@ -892,7 +895,11 @@ class CPPTranslator:
 
     def gen_function(self, fn_node: dict) -> str:
         f = fn_node["function"]
-        ret_type = self.map_type(f["return_type"])
+        if f["return_type"] == "list":
+            elem_type = self.map_type(f["return_list_element_type"])
+            ret_type = f"std::array<{elem_type}, {f['return_list_size']}>"
+        else:
+            ret_type = self.map_type(f["return_type"])
         params_str = ", ".join(f"{self.map_type(p['type'])} {p['name']}" for p in f["params"])
 
         self.context_stack.append(f"func:{f['return_type']}")

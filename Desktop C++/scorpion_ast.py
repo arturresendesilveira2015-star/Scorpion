@@ -266,6 +266,24 @@ class ASTBuilder:
         start_line = self.current().line
         func_tok = self.consume('FUNC_TYPE')
         ret_type = func_tok.value[:-5]
+        list_size = None
+        list_element_type = None
+        if func_tok.value == 'list_func':
+            if not self.consume('PUNCT', '[', "expected '[' after 'list_func'", hint="Syntax: 'list_func[size, type] myFunction():'."):
+                self.synchronize(('end',))
+                return None
+            list_size, ok = self.collect_until(',', "expected ',' separating size and type in 'list_func'", hint="Syntax: 'list_func[10, int8] myFunction():'.")
+            if not ok:
+                return None
+            self.consume('PUNCT', ',')
+            elem_tok = self.consume(custom_msg="expected element type in 'list_func'", hint="Specify a valid type like 'int8', 'float' or 'String'.")
+            if not elem_tok:
+                self.synchronize(('end',))
+                return None
+            list_element_type = elem_tok.value
+            if not self.consume('PUNCT', ']', "expected ']' to close 'list_func'", hint="Close brackets with ']' before the function name."):
+                self.synchronize(('end',))
+                return None
         name_tok = self.consume('ID', custom_msg="expected function name", hint=f"Example: '{func_tok.value} myFunction():'.")
         if not name_tok:
             self.synchronize(('end',))
@@ -302,6 +320,8 @@ class ASTBuilder:
             "function": {
                 "name": name_tok.value,
                 "return_type": ret_type,
+                "return_list_size": list_size,
+                "return_list_element_type": list_element_type,
                 "params": params,
                 "body": func_body,
                 "end_return": end_return

@@ -927,7 +927,7 @@ class CPPTranslator:
                 vd = stmt["var_decl"]
                 if vd["type"] == "list":
                     elem_cpp = self.map_type(vd["element_type"])
-                    self.global_vars.append(f"{elem_cpp} {vd['name']}[{vd['size']}];")
+                    self.global_vars.append(f"std::array<{elem_cpp}, {vd['size']}> {vd['name']};")
                     if vd.get("value") is not None:
                         val_code = self.gen_expr(vd["value"])
                         lines.append(f"    // init {vd['name']} = {val_code}")
@@ -965,7 +965,7 @@ class CPPTranslator:
             if vd["type"] == "list":
                 elem_cpp = self.map_type(vd["element_type"])
                 val_part = f" = {self.gen_expr(vd['value'])}" if vd.get("value") is not None else ""
-                return f"{pad}{elem_cpp} {vd['name']}[{vd['size']}]{val_part};"
+                return f"{pad}std::array<{elem_cpp}, {vd['size']}> {vd['name']}{val_part};"
             else:
                 cpp_type = self.map_type(vd["type"])
                 val_part = f" = {self.gen_value(vd['value'], vd['type'])}" if vd.get("value") is not None else ""

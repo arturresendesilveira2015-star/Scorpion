@@ -930,7 +930,7 @@ class CPPTranslator:
                     self.global_vars.append(f"std::array<{elem_cpp}, {vd['size']}> {vd['name']};")
                     if vd.get("value") is not None:
                         val_code = self.gen_expr(vd["value"])
-                        lines.append(f"    // init {vd['name']} = {val_code}")
+                        lines.append(f"    {vd['name']} = {val_code};")
                 else:
                     cpp_type = self.map_type(vd["type"])
                     self.global_vars.append(f"{cpp_type} {vd['name']};")
